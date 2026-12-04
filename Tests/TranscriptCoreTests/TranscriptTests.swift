@@ -4,7 +4,7 @@ import XCTest
 final class TranscriptTests: XCTestCase {
     func testFinalOnlyAndStableReplacement() throws {
         let interim = #"RESULT {"results":[{"is_interim":true,"start_time":0,"end_time":2,"text":"临时"}]}"#
-        XCTAssertNil(EngineEvent.parse(interim))
+        if case .interim(let value) = EngineEvent.parse(interim) { XCTAssertEqual(value.text, "临时") } else { XCTFail("Missing live caption") }
         let final = #"FINAL {"results":[{"is_interim":false,"start_time":2.25,"end_time":6.5,"text":" 中文和 embedding。 "}]}"#
         guard case .segments(let values) = EngineEvent.parse(final) else { return XCTFail("Missing final result") }
         var accumulator = TranscriptAccumulator(); accumulator.append(values); accumulator.append(values)

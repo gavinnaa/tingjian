@@ -25,12 +25,14 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>听笺</string>
 <key>CFBundleDisplayName</key><string>听笺</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
-<key>CFBundleVersion</key><string>1</string>
-<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>听笺使用麦克风录制会议并在本机实时生成字幕，录音不会上传。</string>
+<key>NSScreenCaptureUsageDescription</key><string>听笺仅采集电脑播放的会议声音，用于本地字幕和录音，不保存屏幕画面。</string>
 <key>CFBundleDocumentTypes</key><array><dict>
 <key>CFBundleTypeName</key><string>Audio Recording</string>
 <key>CFBundleTypeRole</key><string>Viewer</string>

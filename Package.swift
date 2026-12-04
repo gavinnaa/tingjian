@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 let package = Package(
-    name: "TingJian", platforms: [.macOS(.v14)],
+    name: "TingJian", platforms: [.macOS(.v15)],
     products: [.executable(name: "TingJian", targets: ["TingJian"])],
     targets: [
         .target(name: "TranscriptCore"),

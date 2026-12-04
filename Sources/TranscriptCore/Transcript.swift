@@ -29,13 +29,21 @@ public enum TranscriptFormat {
 }
 
 public enum EngineEvent: Sendable {
+    case ready
+    case interim(TranscriptSegment)
     case progress(Double)
     case segments([TranscriptSegment])
     public static func parse(_ line: String) -> EngineEvent? {
+        if line == "READY" { return .ready }
         if line.hasPrefix("PROGRESS "), let seconds = Double(line.dropFirst(9)), seconds.isFinite, seconds >= 0 { return .progress(seconds) }
         guard line.hasPrefix("RESULT ") || line.hasPrefix("FINAL "), let space = line.firstIndex(of: " "),
               let data = String(line[line.index(after: space)...]).data(using: .utf8),
               let envelope = try? JSONDecoder().decode(Envelope.self, from: data) else { return nil }
+        if !envelope.results.contains(where: { !$0.is_interim }), let partial = envelope.results.last(where: { $0.is_interim }),
+           partial.start_time.isFinite, partial.end_time.isFinite, partial.start_time >= 0, partial.end_time >= partial.start_time,
+           !partial.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return .interim(.init(start: partial.start_time, end: partial.end_time, text: partial.text))
+        }
         let segments = envelope.results.compactMap { result -> TranscriptSegment? in
             let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !result.is_interim, result.start_time.isFinite, result.end_time.isFinite,

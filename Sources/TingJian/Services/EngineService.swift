@@ -55,7 +55,7 @@ final class EngineService: @unchecked Sendable {
                         switch EngineEvent.parse(line) {
                         case .progress(let seconds): continuation.yield(.progress(seconds))
                         case .segments(let segments): continuation.yield(.segments(segments))
-                        case nil: break
+                        case .ready, .interim, nil: break
                         }
                     }
                     try checkCancelled()
@@ -67,13 +67,13 @@ final class EngineService: @unchecked Sendable {
             }
         }
     }
-    private func helper(_ name: String) throws -> URL {
+    func helper(_ name: String) throws -> URL {
         guard let folder = Bundle.main.resourceURL else { throw AppFailure("应用资源缺失，请重新构建应用。") }
         let url = folder.appendingPathComponent("Engine/\(name)")
         guard url.exists else { throw AppFailure("找不到本地识别组件 \(name)。请使用打包后的听笺.app。") }
         return url
     }
-    private func prepare(directory: URL, status: (String) -> Void) throws -> URL {
+    func prepare(directory: URL, status: (String) -> Void) throws -> URL {
         if isReady { return Self.cache }
         let discovery = ModelDiscovery.scan()
         guard discovery.canPrepare, let app = discovery.appURL, let model = discovery.selectedModel?.url else {
@@ -107,7 +107,9 @@ final class EngineService: @unchecked Sendable {
         catch { lock.unlock(); throw error }
         defer { lock.lock(); process = nil; lock.unlock() }
         var buffer = Data()
-        while let data = try pipe.fileHandleForReading.read(upToCount: 65536), !data.isEmpty {
+        while true {
+            let data = pipe.fileHandleForReading.availableData
+            if data.isEmpty { break }
             buffer.append(data)
             while let newline = buffer.firstIndex(of: 10) {
                 onLine(String(decoding: buffer[..<newline], as: UTF8.self))
